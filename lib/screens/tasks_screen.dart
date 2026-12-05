@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../widgets/task_item.dart';
 import '../models/task.dart';
@@ -39,6 +38,33 @@ class _TasksScreenState extends State<TasksScreen> {
       priority: 'Low',
     ),
   ];
+
+  String searchQuery = '';
+  String selectedSubject = 'All';
+
+  List<String> get subjects {
+    final values = tasks
+        .map((task) => task.subject)
+        .toSet()
+        .toList();
+
+    values.sort();
+
+    return ['All', ...values];
+  }
+
+  List<Task> get filteredTasks {
+    return tasks.where((task) {
+      final matchesSearch = task.title
+          .toLowerCase()
+          .contains(searchQuery.toLowerCase());
+
+      final matchesSubject = selectedSubject == 'All' ||
+          task.subject == selectedSubject;
+
+      return matchesSearch && matchesSubject;
+    }).toList();
+  }
 
   Future<void> openAddTaskScreen() async {
     final newTask = await Navigator.push<Task>(
@@ -99,6 +125,8 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final displayedTasks = filteredTasks;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Tasks'),
@@ -107,26 +135,82 @@ class _TasksScreenState extends State<TasksScreen> {
           ? const Center(
               child: Text('No tasks yet'),
             )
-          : ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value;
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search tasks...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
 
-                return TaskItem(
-                  task: task,
-                  onTap: () {
-                    openTaskDetails(task);
-                  },
-                  onLongPress: () {
-                    deleteTask(task);
-                  },
-                  onChanged: (value) {
-                    setState(() {
-                      task.isCompleted = value ?? false;
-                    });
-                  },
-                );
-              },
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+                  child: DropdownButtonFormField<String>(
+                    value: selectedSubject,
+                    decoration: const InputDecoration(
+                      labelText: 'Filter by subject',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: subjects.map((subject) {
+                      return DropdownMenuItem<String>(
+                        value: subject,
+                        child: Text(subject),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedSubject = value ?? 'All';
+                      });
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                Expanded(
+                  child: displayedTasks.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'No matching tasks found',
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: displayedTasks.length,
+                          itemBuilder: (context, index) {
+                            final task = displayedTasks[index];
+
+                            return TaskItem(
+                              task: task,
+                              onTap: () {
+                                openTaskDetails(task);
+                              },
+                              onLongPress: () {
+                                deleteTask(task);
+                              },
+                              onChanged: (value) {
+                                setState(() {
+                                  task.isCompleted = value ?? false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: openAddTaskScreen,
