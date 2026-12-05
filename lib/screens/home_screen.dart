@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
         backgroundColor: const Color(0xFF3949AB),
       ),
 
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
 
         child: Column(
@@ -45,7 +45,36 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 15),
+
+           
+Center(
+  child: Stack(
+    alignment: Alignment.topRight,
+    children: [
+      Image.asset(
+        'assets/images/study.png',
+        height: 170,
+        fit: BoxFit.contain,
+      ),
+      Container(
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          color: Color(0xFF3949AB),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.school,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+    ],
+  ),
+),
+
+
+            const SizedBox(height: 20),
 
             Container(
               width: double.infinity,
@@ -117,4 +146,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
