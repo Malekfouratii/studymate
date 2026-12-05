@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 
@@ -14,6 +15,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
   final subjectController = TextEditingController();
+  final resourceUrlController = TextEditingController();
 
   DateTime? selectedDate;
   String priority = 'Medium';
@@ -45,6 +47,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       return;
     }
 
+    final resourceUrl = resourceUrlController.text.trim();
+
     final newTask = Task(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       title: titleController.text.trim(),
@@ -52,6 +56,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       subject: subjectController.text.trim(),
       dueDate: selectedDate!,
       priority: priority,
+      resourceUrl: resourceUrl,
     );
 
     Navigator.pop(context, newTask);
@@ -62,6 +67,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     titleController.dispose();
     descriptionController.dispose();
     subjectController.dispose();
+    resourceUrlController.dispose();
     super.dispose();
   }
 
@@ -136,6 +142,39 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 },
               ),
               const SizedBox(height: 20),
+
+              // Resource URL (optional)
+              const Text(
+                'Resource URL (optional)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: resourceUrlController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  hintText: 'https://example.com',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.link),
+                ),
+                validator: (value) {
+                  final url = value?.trim() ?? '';
+
+                  if (url.isEmpty) return null;
+
+                  final uri = Uri.tryParse(url);
+
+                  if (uri == null ||
+                      !(uri.scheme == 'https' || uri.scheme == 'http') ||
+                      uri.host.isEmpty) {
+                    return 'Please enter a valid URL (https://...)';
+                  }
+
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+
               const Text(
                 'Due date',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -200,4 +239,3 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     );
   }
 }
-
