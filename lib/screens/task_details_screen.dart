@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/task.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
@@ -9,6 +10,53 @@ class TaskDetailsScreen extends StatelessWidget {
     super.key,
     required this.task,
   });
+
+  Future<void> openResource(BuildContext context) async {
+    if (task.resourceUrl.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No resource link available.'),
+        ),
+      );
+      return;
+    }
+
+    final Uri? url = Uri.tryParse(task.resourceUrl.trim());
+
+    if (url == null ||
+        !(url.scheme == 'https' || url.scheme == 'http') ||
+        url.host.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid resource link.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final bool launched = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to open this resource.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('An error occurred while opening the link.'),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +76,7 @@ class TaskDetailsScreen extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+
             const SizedBox(height: 20),
 
             const Text(
@@ -38,6 +87,7 @@ class TaskDetailsScreen extends StatelessWidget {
             Text(task.description),
 
             const SizedBox(height: 20),
+
             const Text(
               'Subject',
               style: TextStyle(fontWeight: FontWeight.bold),
@@ -46,6 +96,7 @@ class TaskDetailsScreen extends StatelessWidget {
             Text(task.subject),
 
             const SizedBox(height: 20),
+
             const Text(
               'Due date',
               style: TextStyle(fontWeight: FontWeight.bold),
@@ -56,6 +107,7 @@ class TaskDetailsScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
+
             const Text(
               'Priority',
               style: TextStyle(fontWeight: FontWeight.bold),
@@ -66,6 +118,7 @@ class TaskDetailsScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
+
             Row(
               children: [
                 const Text(
@@ -76,6 +129,17 @@ class TaskDetailsScreen extends StatelessWidget {
                   task.isCompleted ? 'Completed' : 'Pending',
                 ),
               ],
+            ),
+
+            const SizedBox(height: 25),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => openResource(context),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Open Resource'),
+              ),
             ),
           ],
         ),
