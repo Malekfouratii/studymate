@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../widgets/task_item.dart';
 import '../models/task.dart';
 import 'add_task_screen.dart';
 import 'task_details_screen.dart';
@@ -54,6 +55,48 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
+  void openTaskDetails(Task task) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TaskDetailsScreen(
+          task: task,
+        ),
+      ),
+    );
+  }
+
+  void deleteTask(Task task) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete task'),
+          content: Text(
+            'Do you want to delete "${task.title}"?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  tasks.remove(task);
+                });
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,37 +112,19 @@ class _TasksScreenState extends State<TasksScreen> {
               itemBuilder: (context, index) {
                 final task = tasks[index];
 
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: ListTile(
-                    title: Text(task.title),
-                    subtitle: Text(
-                      '${task.subject} • ${task.priority}',
-                    ),
-                    leading: Checkbox(
-                      value: task.isCompleted,
-                      onChanged: (value) {
-                        setState(() {
-                          task.isCompleted = value!;
-                        });
-                      },
-                    ),
-                    trailing: const Icon(
-                      Icons.arrow_forward_ios,
-                    ),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              TaskDetailsScreen(task: task),
-                        ),
-                      );
-                    },
-                  ),
+                return TaskItem(
+                  task: task,
+                  onTap: () {
+                    openTaskDetails(task);
+                  },
+                  onLongPress: () {
+                    deleteTask(task);
+                  },
+                  onChanged: (value) {
+                    setState(() {
+                      task.isCompleted = value ?? false;
+                    });
+                  },
                 );
               },
             ),
