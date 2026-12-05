@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import 'add_task_screen.dart';
+import 'task_details_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -67,17 +69,37 @@ class _TasksScreenState extends State<TasksScreen> {
               itemBuilder: (context, index) {
                 final task = tasks[index];
 
-                return CheckboxListTile(
-                  title: Text(task.title),
-                  subtitle: Text(
-                    '${task.subject} • ${task.priority}',
+                return Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
                   ),
-                  value: task.isCompleted,
-                  onChanged: (value) {
-                    setState(() {
-                      task.isCompleted = value!;
-                    });
-                  },
+                  child: ListTile(
+                    title: Text(task.title),
+                    subtitle: Text(
+                      '${task.subject} • ${task.priority}',
+                    ),
+                    leading: Checkbox(
+                      value: task.isCompleted,
+                      onChanged: (value) {
+                        setState(() {
+                          task.isCompleted = value!;
+                        });
+                      },
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              TaskDetailsScreen(task: task),
+                        ),
+                      );
+                    },
+                  ),
                 );
               },
             ),
