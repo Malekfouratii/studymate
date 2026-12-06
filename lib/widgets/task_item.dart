@@ -15,28 +15,51 @@ class TaskItem extends StatelessWidget {
     required this.onChanged,
   });
 
+  void handleSwipe(BuildContext context, double velocity) {
+    if (velocity.abs() < 250) return;
+
+    onChanged(!task.isCompleted);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          task.isCompleted
+              ? 'Task marked as not completed'
+              : 'Task marked as completed',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(12),
-        child: ListTile(
-          title: Text(task.title),
-          subtitle: Text(
-            '${task.subject} • ${task.priority}',
-          ),
-          leading: Checkbox(
-            value: task.isCompleted,
-            onChanged: onChanged,
-          ),
-          trailing: const Icon(
-            Icons.arrow_forward_ios,
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        handleSwipe(context, velocity);
+      },
+      child: Card(
+        margin: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 6,
+        ),
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: BorderRadius.circular(12),
+          child: ListTile(
+            title: Text(task.title),
+            subtitle: Text(
+              '${task.subject} • ${task.priority}',
+            ),
+            leading: Checkbox(
+              value: task.isCompleted,
+              onChanged: onChanged,
+            ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+            ),
           ),
         ),
       ),
