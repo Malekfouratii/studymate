@@ -8,6 +8,7 @@ class Task {
   final String priority;
   bool isCompleted;
   final String resourceUrl;
+  bool isFavorite;
 
   Task({
     required this.id,
@@ -18,5 +19,36 @@ class Task {
     required this.priority,
     this.isCompleted = false,
     this.resourceUrl = '',
+    this.isFavorite = false,
   });
+
+  // Convertir une tâche en JSON pour la sauvegarder
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'subject': subject,
+      'dueDate': dueDate.toIso8601String(),
+      'priority': priority,
+      'isCompleted': isCompleted,
+      'resourceUrl': resourceUrl,
+      'isFavorite': isFavorite,
+    };
+  }
+
+  // Recréer une tâche à partir des données sauvegardées
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'],
+      title: json['title'],
+      description: json['description'],
+      subject: json['subject'],
+      dueDate: DateTime.parse(json['dueDate']),
+      priority: json['priority'],
+      isCompleted: json['isCompleted'] ?? false,
+      resourceUrl: json['resourceUrl'] ?? '',
+      isFavorite: json['isFavorite'] ?? false,
+    );
+  }
 }

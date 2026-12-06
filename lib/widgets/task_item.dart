@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 
@@ -6,6 +7,8 @@ class TaskItem extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final ValueChanged<bool?> onChanged;
+  final VoidCallback onEdit;
+  final VoidCallback onFavorite;
 
   const TaskItem({
     super.key,
@@ -13,6 +16,8 @@ class TaskItem extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onChanged,
+    required this.onEdit,
+    required this.onFavorite,
   });
 
   void handleSwipe(BuildContext context, double velocity) {
@@ -57,8 +62,30 @@ class TaskItem extends StatelessWidget {
               value: task.isCompleted,
               onChanged: onChanged,
             ),
-            trailing: const Icon(
-              Icons.arrow_forward_ios,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: task.isFavorite
+                      ? 'Remove from favorites'
+                      : 'Add to favorites',
+                  onPressed: onFavorite,
+                  icon: Icon(
+                    task.isFavorite
+                        ? Icons.star
+                        : Icons.star_border,
+                    color: task.isFavorite
+                        ? Colors.amber
+                        : Colors.grey,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Edit task',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit),
+                ),
+                const Icon(Icons.arrow_forward_ios, size: 16),
+              ],
             ),
           ),
         ),
