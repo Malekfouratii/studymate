@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/task.dart';
 
@@ -12,6 +13,7 @@ class TaskDetailsScreen extends StatelessWidget {
   });
 
   Future<void> openResource(BuildContext context) async {
+    // Vérifier si le lien existe.
     if (task.resourceUrl.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -21,6 +23,7 @@ class TaskDetailsScreen extends StatelessWidget {
       return;
     }
 
+    // Vérifier si le lien est valide.
     final Uri? url = Uri.tryParse(task.resourceUrl.trim());
 
     if (url == null ||
@@ -34,24 +37,122 @@ class TaskDetailsScreen extends StatelessWidget {
       return;
     }
 
-    try {
-      final bool launched = await launchUrl(
-        url,
-        mode: LaunchMode.externalApplication,
-      );
+    // Navigateur sélectionné par défaut.
+    String selectedBrowser = 'com.android.chrome';
 
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to open this resource.'),
-          ),
+    // Afficher la fenêtre de sélection.
+    final String? browser = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Widget browserOption(
+              String name,
+              String packageName,
+              IconData icon,
+            ) {
+              final bool selected =
+                  selectedBrowser == packageName;
+
+              return ListTile(
+                leading: Icon(icon, size: 30),
+                title: Text(name),
+                trailing: Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.grey,
+                ),
+                onTap: () {
+                  setDialogState(() {
+                    selectedBrowser = packageName;
+                  });
+                },
+              );
+            }
+
+            return AlertDialog(
+              title: const Text('Choose a browser'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  browserOption(
+                    'Google Chrome',
+                    'com.android.chrome',
+                    Icons.language,
+                  ),
+                  browserOption(
+                    'Microsoft Edge',
+                    'com.microsoft.emmx',
+                    Icons.public,
+                  ),
+                  browserOption(
+                    'Mozilla Firefox',
+                    'org.mozilla.firefox',
+                    Icons.travel_explore,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(
+                      dialogContext,
+                      selectedBrowser,
+                    );
+                  },
+                  child: const Text('Open'),
+                ),
+              ],
+            );
+          },
         );
+      },
+    );
+
+    // Si l'utilisateur annule.
+    if (browser == null) return;
+
+    // Ouvrir le navigateur choisi.
+    try {
+      if (Theme.of(context).platform == TargetPlatform.android) {
+        await const MethodChannel('studymate/browser')
+            .invokeMethod(
+          'openInBrowser',
+          {
+            'url': url.toString(),
+            'package': browser,
+          },
+        );
+      } else {
+        final bool launched = await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+
+        if (!launched && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Unable to open this resource.'),
+            ),
+          );
+        }
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('An error occurred while opening the link.'),
+            content: Text(
+              'Unable to open the selected browser.',
+            ),
           ),
         );
       }

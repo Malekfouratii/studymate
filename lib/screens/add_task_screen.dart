@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key});
+  final Task? task;
+
+  const AddTaskScreen({
+    super.key,
+    this.task,
+  });
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
@@ -20,11 +25,29 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   DateTime? selectedDate;
   String priority = 'Medium';
 
+  bool get isEditing => widget.task != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final task = widget.task;
+
+    if (task != null) {
+      titleController.text = task.title;
+      descriptionController.text = task.description;
+      subjectController.text = task.subject;
+      resourceUrlController.text = task.resourceUrl;
+      selectedDate = task.dueDate;
+      priority = task.priority;
+    }
+  }
+
   Future<void> chooseDate() async {
     final DateTime? date = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
+      initialDate: selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
       lastDate: DateTime(2030),
     );
 
@@ -47,19 +70,22 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       return;
     }
 
-    final resourceUrl = resourceUrlController.text.trim();
+    final oldTask = widget.task;
 
-    final newTask = Task(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    final updatedTask = Task(
+      id: oldTask?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       title: titleController.text.trim(),
       description: descriptionController.text.trim(),
       subject: subjectController.text.trim(),
       dueDate: selectedDate!,
       priority: priority,
-      resourceUrl: resourceUrl,
+      resourceUrl: resourceUrlController.text.trim(),
+      isCompleted: oldTask?.isCompleted ?? false,
+      isFavorite: oldTask?.isFavorite ?? false,
     );
 
-    Navigator.pop(context, newTask);
+    Navigator.pop(context, updatedTask);
   }
 
   @override
@@ -75,7 +101,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add a new task'),
+        title: Text(
+          isEditing ? 'Edit Task' : 'Add a new task',
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -103,6 +131,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 },
               ),
               const SizedBox(height: 20),
+
               const Text(
                 'Description',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -123,6 +152,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 },
               ),
               const SizedBox(height: 20),
+
               const Text(
                 'Subject',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -143,7 +173,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Resource URL (optional)
               const Text(
                 'Resource URL (optional)',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -190,6 +219,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 ),
               ),
               const SizedBox(height: 20),
+
               const Text(
                 'Priority',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -225,11 +255,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 },
               ),
               const SizedBox(height: 20),
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: saveTask,
-                  child: const Text('Save Task'),
+                  child: Text(
+                    isEditing ? 'Save Changes' : 'Save Task',
+                  ),
                 ),
               ),
             ],
