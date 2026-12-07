@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'tasks_screen.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -119,12 +119,7 @@ class HomeScreen extends StatelessWidget {
                       width: isWideScreen ? 250 : double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const TasksScreen(),
-                            ),
-                          );
+                          Navigator.pushNamed(context, '/tasks');
                         },
                         icon: const Icon(Icons.list),
                         label: const Text('View my tasks'),
