@@ -51,6 +51,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       lastDate: DateTime(2030),
     );
 
+    if (!mounted) return;
+
     if (date != null) {
       setState(() {
         selectedDate = date;
@@ -224,36 +226,34 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 'Priority',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              RadioListTile<String>(
-                title: const Text('Low'),
-                value: 'Low',
+
+              RadioGroup<String>(
                 groupValue: priority,
                 onChanged: (value) {
-                  setState(() {
-                    priority = value!;
-                  });
+                  if (value != null) {
+                    setState(() {
+                      priority = value;
+                    });
+                  }
                 },
+                child: Column(
+                  children: [
+                    RadioListTile<String>(
+                      title: const Text('Low'),
+                      value: 'Low',
+                    ),
+                    RadioListTile<String>(
+                      title: const Text('Medium'),
+                      value: 'Medium',
+                    ),
+                    RadioListTile<String>(
+                      title: const Text('High'),
+                      value: 'High',
+                    ),
+                  ],
+                ),
               ),
-              RadioListTile<String>(
-                title: const Text('Medium'),
-                value: 'Medium',
-                groupValue: priority,
-                onChanged: (value) {
-                  setState(() {
-                    priority = value!;
-                  });
-                },
-              ),
-              RadioListTile<String>(
-                title: const Text('High'),
-                value: 'High',
-                groupValue: priority,
-                onChanged: (value) {
-                  setState(() {
-                    priority = value!;
-                  });
-                },
-              ),
+
               const SizedBox(height: 20),
 
               SizedBox(

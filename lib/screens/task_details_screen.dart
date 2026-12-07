@@ -118,6 +118,9 @@ class TaskDetailsScreen extends StatelessWidget {
       },
     );
 
+    // Vérifier que l'écran existe toujours après la boîte de dialogue.
+    if (!context.mounted) return;
+
     // Si l'utilisateur annule.
     if (browser == null) return;
 
