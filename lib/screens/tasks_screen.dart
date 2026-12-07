@@ -288,7 +288,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     horizontal: 16,
                   ),
                   child: DropdownButtonFormField<String>(
-                    value: selectedSubject,
+                    initialValue: selectedSubject,
                     decoration: const InputDecoration(
                       labelText: 'Filter by subject',
                       border: OutlineInputBorder(),
