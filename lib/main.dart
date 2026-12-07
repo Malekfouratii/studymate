@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'screens/tasks_screen.dart';
 
 void main() {
   runApp(const StudyMateApp());
@@ -21,6 +22,10 @@ class StudyMateApp extends StatelessWidget {
       ),
 
       home: const HomeScreen(),
+
+      routes: {
+        '/tasks': (context) => const TasksScreen(),
+      },
     );
   }
 }
